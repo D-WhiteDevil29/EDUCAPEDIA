@@ -26,6 +26,28 @@ The application was designed and developed end-to-end — including architecture
 
 ---
 
+
+## Visuals of EducaPedia 
+
+<img width="1917" height="945" alt="Homepage" src="https://github.com/user-attachments/assets/1fb519dc-89cb-4cbc-9818-77d03a53f8c4" />
+
+<img width="1907" height="956" alt="AboutPage" src="https://github.com/user-attachments/assets/0b4546a2-7a5e-4226-8158-e626bf017b98" />
+
+<img width="1903" height="955" alt="HomePageBookShelf" src="https://github.com/user-attachments/assets/407953e6-3dcb-4f31-9cc4-514ac1f910aa" />
+
+<img width="1875" height="946" alt="MyShelf" src="https://github.com/user-attachments/assets/b57e2d4e-97bf-4eb6-bc70-4c807c5278c3" />
+
+<img width="1905" height="960" alt="Reader" src="https://github.com/user-attachments/assets/45a5ba06-e38c-49bc-9ead-c6f068d1a10f" />
+
+<img width="1914" height="957" alt="ReaderControl" src="https://github.com/user-attachments/assets/aef71336-aebe-4d34-9812-d66579a12bc3" />
+
+<img width="1761" height="955" alt="Footer" src="https://github.com/user-attachments/assets/8ab3f9d9-1860-4ecf-b907-c7aaccb092c0" />
+
+<img width="1744" height="954" alt="BookDetailPage" src="https://github.com/user-attachments/assets/ff289294-4e8a-4008-8eb9-b5a580b89eff" />
+
+
+---
+
 ## Features
 
 ### Book Discovery
