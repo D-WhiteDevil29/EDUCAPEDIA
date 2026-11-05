@@ -44,10 +44,21 @@ function formatCount(n) {
 const BookDetails = () => {
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
+  const [fetchProgress, setFetchProgress] = useState(0);
   const [book, setBook] = useState(null);
   const [savedProgress, setSavedProgress] = useState(null);
   const [onShelf, setOnShelf] = useState(() => isInWantToRead(id));
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading) { setFetchProgress(100); return; }
+    let val = 0;
+    const tick = setInterval(() => {
+      val += val < 60 ? 9 : val < 80 ? 3 : val < 92 ? 1 : val < 97 ? 0.15 : 0;
+      setFetchProgress(Math.min(Math.round(val), 97));
+    }, 80);
+    return () => clearInterval(tick);
+  }, [loading]);
 
   useEffect(() => {
     setSavedProgress(getProgress(id));
@@ -86,13 +97,61 @@ const BookDetails = () => {
     return (
       <>
         <Navbar />
-        <div className="book-detail-skeleton">
-          <div className="book-detail-hero-skeleton">
-            <div className="skeleton-pulse bds-cover" />
-            <div className="bds-info">
-              {[280, 160, 120, 200].map((w, i) => (
-                <div key={i} className="skeleton-pulse" style={{ height: i === 0 ? 40 : 14, width: w, borderRadius: 8, maxWidth: '100%' }} />
-              ))}
+        <div className="bd-loader-page">
+          <div className="bd-loader-wrap">
+            <div className="bd-loader-cover">
+              <div className="bd-loader-cover-shimmer" />
+            </div>
+
+            <div className="bd-loader-info">
+              <div className="bd-loader-bar-wrap">
+                <div className="bd-loader-bar-track">
+                  <motion.div
+                    className="bd-loader-bar-fill"
+                    animate={{ width: `${fetchProgress}%` }}
+                    transition={{ duration: 0.35, ease: 'easeOut' }}
+                  />
+                </div>
+                <div className="bd-loader-pct">
+                  <motion.span
+                    key={fetchProgress}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {fetchProgress}%
+                  </motion.span>
+                </div>
+              </div>
+
+              <p className="bd-loader-status">
+                {fetchProgress < 50 ? 'Connecting...' :
+                 fetchProgress < 80 ? 'Fetching book details...' :
+                 fetchProgress < 95 ? 'Almost ready...' :
+                 'Finishing up...'}
+              </p>
+
+              <motion.p
+                className="bd-loader-tagline"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6, duration: 0.6 }}
+              >
+                Hold tight — getting the best content just for you.
+              </motion.p>
+
+              <div className="bd-loader-lines">
+                {[70, 45, 55, 40].map((w, i) => (
+                  <motion.div
+                    key={i}
+                    className="bd-loader-line"
+                    style={{ width: `${w}%` }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: i * 0.12, duration: 0.4 }}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>

@@ -17,28 +17,54 @@ const EPUB_SOURCES = (id) => [
   `/epub-proxy/archive/pg${id}/pg${id}-images.epub`,
 ];
 
-async function fetchEpubBuffer(id, title, onStatus) {
+async function streamWithProgress(res, onProgress) {
+  const length = parseInt(res.headers.get('content-length') || '0', 10);
+  if (!res.body || !length) {
+    onProgress(80);
+    return res.arrayBuffer();
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let received = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    onProgress(Math.min(Math.round((received / length) * 88), 88));
+  }
+  const out = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) { out.set(chunk, offset); offset += chunk.length; }
+  return out.buffer;
+}
+
+async function fetchEpubBuffer(id, title, onStatus, onProgress) {
+  onProgress(0);
   const cached = await getCachedEpub(id);
   if (cached) {
     onStatus('Loading from local cache...');
+    onProgress(100);
     return cached;
   }
 
-  onStatus('Downloading book...');
+  onStatus('Connecting...');
 
   for (const url of EPUB_SOURCES(id)) {
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 30000);
+      onStatus('Downloading book...');
       const res = await fetch(url, { signal: controller.signal });
       clearTimeout(timer);
-      if (res.ok) {
-        const buf = await res.arrayBuffer();
-        if (buf.byteLength > 5000) {
-          onStatus('Saving to local cache...');
-          cacheEpub(id, buf, title).catch(() => {});
-          return buf;
-        }
+      if (!res.ok) continue;
+      const buf = await streamWithProgress(res, onProgress);
+      if (buf.byteLength > 5000) {
+        onProgress(92);
+        onStatus('Saving to cache...');
+        cacheEpub(id, buf, title).catch(() => {});
+        onProgress(100);
+        return buf;
       }
     } catch {
       // try next source
@@ -133,6 +159,7 @@ const EpubReader = () => {
 
   const [loading,            setLoading]            = useState(true);
   const [loadingStatus,      setLoadingStatus]      = useState('Opening book...');
+  const [downloadProgress,   setDownloadProgress]   = useState(0);
   const [error,              setError]              = useState(null);
   const [toc,                setToc]                = useState([]);
   const [currentHref,        setCurrentHref]        = useState('');
@@ -160,9 +187,10 @@ const EpubReader = () => {
       try {
         if (!viewerRef.current) return;
 
-        const buffer = await fetchEpubBuffer(gutenbergId, bookTitle, setLoadingStatus);
+        const buffer = await fetchEpubBuffer(gutenbergId, bookTitle, setLoadingStatus, setDownloadProgress);
         if (!viewerRef.current) return;
         setLoadingStatus('Rendering pages...');
+        setDownloadProgress(96);
 
         book = ePub(buffer);
         bookRef.current = book;
@@ -278,6 +306,7 @@ const EpubReader = () => {
         } else {
           await rendition.display();
         }
+        setDownloadProgress(100);
         setLoading(false);
 
         book.loaded.navigation.then((nav) => setToc(nav.toc ?? []));
@@ -518,9 +547,35 @@ const EpubReader = () => {
       <div className="epub-main">
         {loading && (
           <div className="epub-loading">
-            <div className="epub-loading-spinner" />
+            {bookTitle && <p className="epub-loading-book-title">{bookTitle}</p>}
+            <div className="epub-progress-ring-wrap">
+              <svg className="epub-progress-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%"   stopColor="#8B5CF6" />
+                    <stop offset="100%" stopColor="#EC4899" />
+                  </linearGradient>
+                </defs>
+                <circle className="epub-ring-track" cx="60" cy="60" r="52" />
+                <circle
+                  className="epub-ring-fill"
+                  cx="60" cy="60" r="52"
+                  stroke="url(#ringGrad)"
+                  style={{
+                    strokeDasharray: `${2 * Math.PI * 52}`,
+                    strokeDashoffset: `${2 * Math.PI * 52 * (1 - downloadProgress / 100)}`,
+                  }}
+                />
+              </svg>
+              <div className="epub-ring-pct">
+                <span className="epub-ring-num">{downloadProgress}</span>
+                <span className="epub-ring-symbol">%</span>
+              </div>
+            </div>
             <p className="epub-loading-text">{loadingStatus}</p>
-            <p className="epub-loading-sub">Large books may take up to 30 seconds on first load. Cached books open instantly.</p>
+            {downloadProgress === 0 && (
+              <p className="epub-loading-sub">Cached books open instantly next time.</p>
+            )}
           </div>
         )}
 

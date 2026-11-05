@@ -463,24 +463,84 @@
   justify-content: center;
   gap: 2rem;
   z-index: 20;
+  padding: 3.2rem;
 }
 
 .epub-reader.theme-dark  .epub-loading { background: #08080F; }
 .epub-reader.theme-sepia .epub-loading { background: #F5EDD6; }
 .epub-reader.theme-light .epub-loading { background: #FAFAFA; }
 
-.epub-loading-spinner {
-  width: 52px;
-  height: 52px;
-  border: 3px solid rgba(139,92,246,0.2);
-  border-top-color: var(--accent-purple);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+.epub-loading-book-title {
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  max-width: 320px;
+  letter-spacing: -0.5px;
+}
+
+.epub-reader.theme-dark  .epub-loading-book-title { color: #E2E0FF; }
+.epub-reader.theme-sepia .epub-loading-book-title { color: #3A2C1E; }
+.epub-reader.theme-light .epub-loading-book-title { color: #0F0F1A; }
+
+.epub-progress-ring-wrap {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+}
+
+.epub-progress-ring {
+  width: 120px;
+  height: 120px;
+  transform: rotate(-90deg);
+}
+
+.epub-ring-track {
+  fill: none;
+  stroke: rgba(139,92,246,0.12);
+  stroke-width: 8;
+}
+
+.epub-ring-fill {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.epub-ring-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  gap: 1px;
+}
+
+.epub-ring-num {
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+
+.epub-ring-symbol {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--accent-purple);
+  align-self: flex-end;
+  padding-bottom: 0.3rem;
 }
 
 .epub-loading-text {
   font-size: 1.5rem;
   font-weight: 500;
+  text-align: center;
 }
 
 .epub-reader.theme-dark  .epub-loading-text { color: #6B7280; }
@@ -491,10 +551,22 @@
   font-size: 1.2rem;
   opacity: 0.6;
   text-align: center;
-  max-width: 280px;
+  max-width: 260px;
+  line-height: 1.6;
 }
 
 .epub-reader.theme-dark  .epub-loading-sub { color: #6B7280; }
+.epub-reader.theme-sepia .epub-loading-sub { color: #9A8070; }
+.epub-reader.theme-light .epub-loading-sub { color: #6B7280; }
+
+.epub-loading-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(139,92,246,0.2);
+  border-top-color: var(--accent-purple);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
 
 .epub-error {
   position: absolute;

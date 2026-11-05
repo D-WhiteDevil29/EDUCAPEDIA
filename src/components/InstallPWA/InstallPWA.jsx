@@ -48,7 +48,7 @@ const InstallPWA = () => {
             <div className="pwa-banner-icon">
               <HiDownload size={20} />
             </div>
-            <div>
+            <div className="pwa-banner-text">
               <p className="pwa-banner-title">Install EducaPedia</p>
               <p className="pwa-banner-body">Add to home screen for offline reading</p>
             </div>
