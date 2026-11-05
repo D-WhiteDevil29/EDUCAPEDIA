@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState, useCallback } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaSearch } from 'react-icons/fa';
 import { HiX, HiClock } from 'react-icons/hi';
@@ -47,29 +47,26 @@ const SearchForm = () => {
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, []);
 
-  const fetchSuggestions = useCallback(
-    debounce(async (val) => {
-      if (val.length < 2) { setSuggestions([]); return; }
-      setFetching(true);
+  const fetchSuggestions = useRef(
+    debounce(async (val, set, setF) => {
+      if (val.length < 2) { set([]); return; }
+      setF(true);
       try {
         const res  = await fetch(`${SUGGEST_URL}${encodeURIComponent(val)}`);
         const data = await res.json();
-        setSuggestions(
-          (data.results || []).slice(0, 5).map((b) => b.title).filter(Boolean)
-        );
+        set((data.results || []).slice(0, 5).map((b) => b.title).filter(Boolean));
       } catch {
-        setSuggestions([]);
+        set([]);
       } finally {
-        setFetching(false);
+        setF(false);
       }
-    }, 320),
-    []
-  );
+    }, 320)
+  ).current;
 
   const handleInputChange = (e) => {
     const val = e.target.value;
     setInputVal(val);
-    fetchSuggestions(val);
+    fetchSuggestions(val, setSuggestions, setFetching);
   };
 
   const submit = (term) => {

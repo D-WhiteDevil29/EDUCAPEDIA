@@ -360,7 +360,7 @@ const EpubReader = () => {
       locationsReadyRef.current = false;
       currentCfiRef.current = null;
     };
-  }, [gutenbergId, bookTitle]);
+  }, [gutenbergId, bookTitle, bookCover]);
 
   useEffect(() => {
     let rafId;
